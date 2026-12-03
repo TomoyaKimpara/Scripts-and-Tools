@@ -1,0 +1,165 @@
+﻿Camera Time Remap v1.2
+別PCへのインストール・使い方（Windows）
+========================================
+
+【同梱ファイル】
+・CameraTimeRemap.setting : Select Toolから追加するマクロ本体
+・INSTALL_JA.txt          : この説明書
+
+この2ファイルだけで導入できます。
+Python、追加のFuse、Reactorは不要です。
+このパッケージには元の作業コンポジションやAlembic素材は含まれません。
+
+【対応・検証環境】
+対象: Fusion Studio 21 / DaVinci Resolve 21のFusionページ（Windows）
+実機検証: DaVinci Resolve Studio 21.1 / Windows。
+Fusion Studio 21単体でのUI操作は未検証です。
+
+【1. 別PCでインストール先を確認する】
+インストールするPCでFusion Studio、またはResolveのFusionページを開きます。
+コンポジションを開いた状態でConsoleを表示し、言語をLuaに切り替えてください。
+Resolveでは上部メニュー Workspace → Console から開けます。
+
+Consoleで次を実行します。
+
+print(fu:MapPath("Macros:"))
+
+表示されたMacrosの実フォルダをエクスプローラーで開きます。
+パスがセミコロンで複数並ぶ場合は、個別のフォルダとして扱ってください。
+PreferencesのPath MapでMacrosを変更している場合は、その設定先を使用します。
+元PCのユーザー名やフォルダ構成を別PCにそのまま作る必要はありません。
+
+標準のユーザー用フォルダの目安:
+Fusion Studio:
+%APPDATA%\Blackmagic Design\Fusion\Macros
+
+DaVinci Resolve:
+%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Macros
+
+上記とConsoleの表示が異なる場合は、実際のPath Map設定を優先してください。
+フォルダが存在しない場合は、設定されたユーザー用Macrosフォルダを作成します。
+
+【2. マクロをコピーする】
+ZIPを展開し、CameraTimeRemap.settingをMacrosフォルダへコピーします。
+ScriptsやFusesフォルダには入れません。
+旧版の同名ファイルがある場合は控えを取ってから置き換えてください。
+複数のMacrosフォルダに旧版と新版を重複配置しないでください。
+
+コピーしたらFusion Studio、またはResolveを再起動します。
+
+【3. Select Toolから追加する】
+1. カメラを使うコンポジションを開きます。
+2. ノードエリアの空白をクリックして、既存ノードの選択を解除します。
+   選択したまま追加すると、Fusionの自動接続や自動Mergeが入ることがあります。
+3. Shift + Spaceを押します。
+4. CameraTimeRemap と検索して追加します。
+
+見つからない場合:
+・拡張子が .setting.txt になっていないか確認。
+・コピー先がそのPCのMacrosパスに含まれているか確認。
+・ZIP内ではなく、展開したファイルをコピーしたか確認。
+・アプリを再起動したか確認。
+
+【4. ソースカメラを選択する】
+1. CameraTimeRemapを選択し、Inspectorを開きます。
+2. 「Choose Source Camera...」ボタンを押します。
+3. 候補一覧から、リタイムしたいCamera3Dを選びます。
+4. OKを押します。
+
+「Source Camera」欄は選択結果を表示する欄です。直接入力する必要はありません。
+ソースカメラはマクロと同じルート階層に置いてください。
+この版の選択UIは、ルート階層のCamera3Dを候補として列挙します。
+ソースがグループ内にある場合は、単独のCamera3Dをルート階層に用意してください。
+Alembicのシーン内部にしか存在しないカメラは、そのままでは候補にできません。
+
+【5. Merge3Dへ接続する】
+CameraTimeRemapの3D出力を、Merge3Dのカメラ側入力へ接続します。
+Object等の接続は維持します。
+
+元カメラは参照元として必要なので、削除しないでください。
+元カメラからMerge3Dへの直接接続は外します。
+元カメラからCameraTimeRemapへの3D接続は不要です。
+
+構成例:
+元Camera3D（参照用として残す。3D出力は未接続）
+CameraTimeRemap → Merge3D ← Object
+
+【6. Retimeのフレーム番号とリンクする】
+Source TimeのExpressionを、Retimeの参照フレーム番号にリンクします。
+Source Timeを右クリックしてExpressionを表示し、ピックウィップでRetimeの
+参照フレーム番号コントロールへリンクできます。
+
+例えば、ノード名が ReTime、種類がTimeStretcherの場合:
+
+ReTime.SourceTime
+
+大文字・小文字を含め、そのコンポジションの実際のノード名を使ってください。
+別種類のRetimeでは入力IDが異なる場合があります。
+速度の数値や秒ではなく、参照フレーム番号にリンクします。
+
+Retimeの番号とそのまま同期させる設定:
+Speed = 1
+Offset = 0
+Reverse = OFF
+Freeze = OFF
+
+開始フレーム番号が異なる場合はOffsetで調整します。
+カメラからRetimeへ逆に依存させる循環参照は作らないでください。
+
+【7. 手動のキーフレームでリタイムする】
+初期のSource Timeには time というExpressionが設定され、等速で動きます。
+Source Timeを直接キーフレーム化する場合は、Expressionを解除してからAnimateし、
+各タイムライン時刻で参照したい元カメラのフレーム番号を設定します。
+
+元カメラのキー自体は移動しません。
+指定フレームの元カメラをライブ参照する方式です。
+
+【各コントロール】
+Source Time          : 元カメラを参照するフレーム番号。Retimeへのリンクやキー設定用。
+Speed                : Source Timeの時間倍率。1=等倍、0.5=半分。
+Offset               : 参照フレームに加算する値。
+Reverse              : Time Pivotを中心に時間を反転。
+Freeze               : Freeze Frameで固定。
+Freeze Frame         : Freeze時に参照するフレーム。
+Time Pivot           : SpeedとReverseの基準フレーム。
+Effective Source Time: 実際に参照する最終フレーム。式は編集しないでください。
+
+通常:
+T = Pivot + (Source Time - Pivot) × Speed × (Reverseなら-1、通常1) + Offset
+
+Freeze時:
+T = Freeze Frame + Offset
+
+Speedは時間倍率であり、速度カーブを積分する機能ではありません。
+滑らかな速度変化はSource Timeのカーブで作ってください。
+
+【動作の確認】
+FreezeをONにし、Freeze Frameを元カメラのアニメーション範囲内に設定します。
+タイムラインを動かしても、出力カメラの位置が固定されることを確認します。
+確認後、FreezeをOFFに戻してください。
+
+【既存のコンポジションを別PCへ移す場合】
+マクロのインストールとは別に、コンポジションと使用素材を移してください。
+Alembic、画像、動画等のファイルパスは別PCで必要に応じて再指定します。
+このマクロは素材ファイルを同梱・収集する機能を持ちません。
+
+古いマクロがすでにコンポジション内にある場合、Macrosフォルダのファイルを
+置き換えても、その既存ノードの内部が自動更新されるとは限りません。
+旧ノードを控えてからSelect Toolで最新版を追加し、ソース選択・時間リンク・
+出力接続を設定し直してください。
+
+【制限】
+・単独Camera3Dの公開パラメーターを参照する方式です。
+・親3Dシーンや接続ステレオカメラは、先に単独Camera3Dへベイクが必要です。
+・Expressionを受け付けない項目は、ソースの値を選択時にコピーします。
+  それらに変化するキーがある場合は、誤った出力を避けるためエラーにします。
+・画像平面とマテリアルは複製しません。
+・元カメラ名や非リンク設定を変更した場合は、Choose Source Cameraで選び直します。
+
+【検証結果】
+2026-12-03、Resolve Studio 21.1 / Windowsで実データSC_A_camを使用。
+カメラ選択ボタン→候補選択→OKを実際の画面で操作して確認しました。
+ReTime.SourceTimeにリンクし、Transform・カメラの35数値項目を7時刻で照合。
+全項目が参照先カメラと一致（許容誤差1e-5）。
+例: タイムライン200→ソース50、タイムライン400→ソース120。
+Fusion Studio単体と、今回の別PCそのものでは未検証です。
