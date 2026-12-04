@@ -1,0 +1,31 @@
+{
+ Tools = ordered() {
+  Kim_HighlightSoftClip_v2 = Custom {
+   Inputs = ordered() {
+    NumberIn1 = Input { Value = 0.8, },
+    NumberIn2 = Input { Value = 1, },
+    Intermediate1 = Input { Value = "max(r1,max(g1,b1))", },
+    RedExpression = Input { Value = "r1*if(i1>n1,(n1+(max(n2,n1+0.0001)-n1)*(1-(2.718281828459045^(-max(i1-n1,0)/(max(n2,n1+0.0001)-n1)))))/max(i1,0.000001),1)", },
+    GreenExpression = Input { Value = "g1*if(i1>n1,(n1+(max(n2,n1+0.0001)-n1)*(1-(2.718281828459045^(-max(i1-n1,0)/(max(n2,n1+0.0001)-n1)))))/max(i1,0.000001),1)", },
+    BlueExpression = Input { Value = "b1*if(i1>n1,(n1+(max(n2,n1+0.0001)-n1)*(1-(2.718281828459045^(-max(i1-n1,0)/(max(n2,n1+0.0001)-n1)))))/max(i1,0.000001),1)", },
+    AlphaExpression = Input { Value = "a1", },
+    NameforNumber1 = Input { Value = "Highlight Start", },
+    NameforNumber2 = Input { Value = "Highlight Limit", },
+    ShowNumber3 = Input { Value = 0, },
+    ShowNumber4 = Input { Value = 0, },
+    ShowNumber5 = Input { Value = 0, },
+    ShowNumber6 = Input { Value = 0, },
+    ShowNumber7 = Input { Value = 0, },
+    ShowNumber8 = Input { Value = 0, },
+    ShowPoint1 = Input { Value = 0, },
+    ShowPoint2 = Input { Value = 0, },
+    ShowPoint3 = Input { Value = 0, },
+    ShowPoint4 = Input { Value = 0, },
+    Comments = Input { Value = "Soft highlight compression. Start=0.8, Limit=1.0. RGB ratio preserved; alpha unchanged. Limit must exceed Start. Values are image-space values, not display IRE.", },
+   },
+   ViewInfo = OperatorInfo { Pos = { 0, 0 }, },
+  },
+ },
+ ActiveTool = "Kim_HighlightSoftClip_v2"
+}
+
