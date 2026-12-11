@@ -1,0 +1,20 @@
+{
+Tools = ordered() {
+ Kim_Crop_Restore = Crop {
+  Inputs = {
+   KeepCentered = Input { Value = 0, },
+   KeepAspect = Input { Value = 0, },
+   XOffset = Input { Value = -419, Expression = "-Kim_Crop.XOffset", },
+   YOffset = Input { Value = -289, Expression = "-Kim_Crop.YOffset", },
+   XSize = Input { Value = 3840, Expression = "iif(KimAutoSize > 0.5,Kim_Crop.KimSourceWidth,KimManualWidth)", },
+   YSize = Input { Value = 2160, Expression = "iif(KimAutoSize > 0.5,Kim_Crop.KimSourceHeight,KimManualHeight)", },
+  },
+  UserControls = ordered() {
+   KimAutoSize = { LINKS_Name = "Auto Size from Source", LINKID_DataType = "Number", INPID_InputControl = "CheckboxControl", ICS_ControlPage = "Crop", INP_Default = 1, },
+   KimManualWidth = { LINKS_Name = "Manual X Size", LINKID_DataType = "Number", INPID_InputControl = "ScrewControl", ICS_ControlPage = "Crop", INP_Integer = true, INP_MinAllowed = 1, INP_Default = 3840, },
+   KimManualHeight = { LINKS_Name = "Manual Y Size", LINKID_DataType = "Number", INPID_InputControl = "ScrewControl", ICS_ControlPage = "Crop", INP_Integer = true, INP_MinAllowed = 1, INP_Default = 2160, },
+  },
+ },
+},
+ActiveTool = "Kim_Crop_Restore",
+}

@@ -1,0 +1,26 @@
+{
+Tools = ordered() {
+ Kim_Crop = Crop {
+  Inputs = {
+   KeepCentered = Input { Value = 0, },
+   KeepAspect = Input { Value = 0, },
+   XOffset = Input { Value = 419, Expression = "max(0,KimLeft-KimPadding)", },
+   YOffset = Input { Value = 289, Expression = "max(0,KimBottom-KimPadding)", },
+   XSize = Input { Value = 2042, Expression = "max(1,min(KimSourceWidth,KimRight+KimPadding)-XOffset)", },
+   YSize = Input { Value = 1582, Expression = "max(1,min(KimSourceHeight,KimTop+KimPadding)-YOffset)", },
+  },
+  UserControls = ordered() {
+   KimUpdateBounds = { LINKS_Name = "Update Mask Bounds", LINKID_DataType = "Number", INPID_InputControl = "ButtonControl", ICS_ControlPage = "Crop", BTNCS_Execute = "local c=comp or composition\nlocal b=tool or (c and c.ActiveTool)\nassert(b and b.KimLeft and b.KimSourceWidth, \"Select Kim_Crop before updating bounds\")\nlocal o=b.Input:GetConnectedOutput()\nassert(o,\"Connect the masked image to Kim_Crop\")\nlocal a=c:GetAttrs()\nlocal s,e=a.COMPN_RenderStart,a.COMPN_RenderEnd\nassert(s and e and e>=s,\"Invalid render range\")\nlocal l,y,r,t,w,h\nfor f=s,e do\n local i=assert(o:GetValue(f),\"Cannot read frame \"..f)\n assert(not w or (w==i.Width and h==i.Height),\"Source size changes in the render range\")\n w,h=i.Width,i.Height\n local d=i.DataWindow\n if d then\n  local x0,y0,x1,y1=math.max(0,d[1]),math.max(0,d[2]),math.min(w,d[3]),math.min(h,d[4])\n  if x1>x0 and y1>y0 then\n   l=math.min(l or x0,x0); y=math.min(y or y0,y0)\n   r=math.max(r or x1,x1); t=math.max(t or y1,y1)\n  end\n end\nend\nc:StartUndo(\"Update Kim Crop Bounds\")\nlocal ok,err=pcall(function()\n b:SetInput(\"KimSourceWidth\",w); b:SetInput(\"KimSourceHeight\",h)\n b:SetInput(\"KimLeft\",l or 0); b:SetInput(\"KimBottom\",y or 0)\n b:SetInput(\"KimRight\",r or w); b:SetInput(\"KimTop\",t or h)\nend)\nc:EndUndo(ok)\nassert(ok,err)", },
+   KimPadding = { LINKS_Name = "Padding (px)", LINKID_DataType = "Number", INPID_InputControl = "ScrewControl", ICS_ControlPage = "Crop", INP_Integer = true, INP_MinAllowed = 0, INP_Default = 0, },
+   KimLeft = { LINKS_Name = "Bounds Left", LINKID_DataType = "Number", INPID_InputControl = "ScrewControl", ICS_ControlPage = "Crop", INP_Integer = true, INP_MinAllowed = 0, INP_Default = 419, },
+   KimBottom = { LINKS_Name = "Bounds Bottom", LINKID_DataType = "Number", INPID_InputControl = "ScrewControl", ICS_ControlPage = "Crop", INP_Integer = true, INP_MinAllowed = 0, INP_Default = 289, },
+   KimRight = { LINKS_Name = "Bounds Right (exclusive)", LINKID_DataType = "Number", INPID_InputControl = "ScrewControl", ICS_ControlPage = "Crop", INP_Integer = true, INP_MinAllowed = 0, INP_Default = 2461, },
+   KimTop = { LINKS_Name = "Bounds Top (exclusive)", LINKID_DataType = "Number", INPID_InputControl = "ScrewControl", ICS_ControlPage = "Crop", INP_Integer = true, INP_MinAllowed = 0, INP_Default = 1871, },
+   KimSourceWidth = { LINKS_Name = "Source Width", LINKID_DataType = "Number", INPID_InputControl = "ScrewControl", ICS_ControlPage = "Crop", INP_Integer = true, INP_MinAllowed = 1, INP_Default = 3840, },
+   KimSourceHeight = { LINKS_Name = "Source Height", LINKID_DataType = "Number", INPID_InputControl = "ScrewControl", ICS_ControlPage = "Crop", INP_Integer = true, INP_MinAllowed = 1, INP_Default = 2160, },
+  },
+ },
+},
+ActiveTool = "Kim_Crop",
+}
+
